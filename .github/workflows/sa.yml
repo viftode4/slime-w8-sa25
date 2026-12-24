@@ -1,0 +1,25 @@
+name: sa25
+on: {workflow_dispatch: {}}
+jobs:
+  sa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [101, 102, 103, 104, 105, 106, 107, 108]
+    env:
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: repair rank 26 minus one product to 25 (simulated annealing)
+        run: |
+          python3 -I sa25.py witness26.txt 25 "$SEED" 1500 | tee log-$SEED.txt
+          if [ -f sa_25_$SEED.txt ]; then python3 -I verify.py sa_25_$SEED.txt | tee -a log-$SEED.txt; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.seed }}
+          path: |
+            log-*.txt
+            sa_*.txt
