@@ -1,0 +1,22 @@
+name: flip25
+on: {workflow_dispatch: {}}
+jobs:
+  flip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [201, 202, 203, 204, 205, 206, 207, 208]
+    env:
+      SEED: ${{ matrix.seed }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: flip-graph walk from the rank-26 witness
+        run: |
+          python3 -I flipfrom.py 8 8000000 "$SEED" 200 witness26.txt | tee log-$SEED.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flip-${{ matrix.seed }}
+          path: log-*.txt
