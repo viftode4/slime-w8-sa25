@@ -85,3 +85,6 @@ if __name__ == "__main__":
     best = walk(n, steps, seed, plateau, start)
     ok = verify(best, n)
     print(f"n={n} seed={seed} best_rank={len(best)} verified={ok}")
+    if ok and len(best) <= 25:
+        with open(f"flip_{len(best)}_{seed}.txt", "w") as f:
+            for a, b, c in best: f.write(f"{a:x} {b:x} {c:x}\n")
