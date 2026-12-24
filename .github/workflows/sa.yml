@@ -3,23 +3,23 @@ on: {workflow_dispatch: {}}
 jobs:
   sa:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        seed: [101, 102, 103, 104, 105, 106, 107, 108]
+        seed: [201, 202, 203, 204, 205, 206, 207, 208]
     env:
       SEED: ${{ matrix.seed }}
     steps:
       - uses: actions/checkout@v4
-      - name: repair rank 26 minus one product to 25 (simulated annealing)
+      - name: flip-graph walk from rank-26 witness (target 25)
         run: |
-          python3 -I sa25.py witness26.txt 25 "$SEED" 1500 | tee log-$SEED.txt
-          if [ -f sa_25_$SEED.txt ]; then python3 -I verify.py sa_25_$SEED.txt | tee -a log-$SEED.txt; fi
+          python3 -I flipfrom.py 8 5000000 "$SEED" 200 witness26.txt | tee log-$SEED.txt
+          for f in flip_25_*.txt; do [ -f "$f" ] && python3 -I verify.py "$f" | tee -a log-$SEED.txt; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: out-${{ matrix.seed }}
+          name: flip-${{ matrix.seed }}
           path: |
             log-*.txt
-            sa_*.txt
+            flip_*.txt
